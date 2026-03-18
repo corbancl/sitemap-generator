@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网站地图生成器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      width: 380px;
+      min-height: 400px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+    }
+    
+    .container {
+      padding: 20px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      color: white;
+    }
+    
+    .header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #667eea;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .format-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    
+    .format-option {
+      position: relative;
+    }
+    
+    .format-option input {
+      position: absolute;
+      opacity: 0;
+    }
+    
+    .format-option label {
+      display: block;
+      padding: 10px;
+      text-align: center;
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    
+    .format-option input:checked + label {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .progress {
+      display: none;
+      margin-top: 16px;
+    }
+    
+    .progress.active {
+      display: block;
+    }
+    
+    .progress-bar {
+      height: 6px;
+      background: #e9ecef;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      width: 0%;
+      transition: width 0.3s;
+    }
+    
+    .progress-text {
+      text-align: center;
+      font-size: 12px;
+      color: #666;
+      margin-top: 8px;
+    }
+    
+    .result {
+      display: none;
+      margin-top: 16px;
+    }
+    
+    .result.active {
+      display: block;
+    }
+    
+    .external-preview {
+      display: none;
+      margin-top: 12px;
+    }
+    
+    .external-preview.active {
+      display: block;
+    }
+    
+    .external-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    
+    .external-count {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e74c3c;
+    }
+    
+    .external-list {
+      max-height: 120px;
+      overflow-y: auto;
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 8px;
+    }
+    
+    .external-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    
+    .external-list::-webkit-scrollbar-thumb {
+      background: #667eea;
+      border-radius: 2px;
+    }
+    
+    .external-item {
+      font-size: 11px;
+      color: #666;
+      padding: 4px 0;
+      word-break: break-all;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .external-item:last-child {
+      border-bottom: none;
+    }
+    
+    .external-item a {
+      color: #667eea;
+      text-decoration: none;
+    }
+    
+    .external-item a:hover {
+      text-decoration: underline;
+    }
+    
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    
+    .stat-item {
+      text-align: center;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #667eea;
+    }
+    
+    .stat-label {
+      font-size: 11px;
+      color: #666;
+      margin-top: 2px;
+    }
+    
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    
+    .btn-secondary {
+      background: #f8f9fa;
+      color: #667eea;
+      border: 2px solid #667eea;
+    }
+    
+    .btn-secondary:hover {
+      background: #667eea;
+      color: white;
+    }
+    
+    .site-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    
+    .site-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: #667eea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 16px;
+    }
+    
+    .site-details h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+    
+    .site-details p {
+      font-size: 11px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🗺️ 网站地图生成器</h1>
+      <p>一键生成当前网站完整地图</p>
+    </div>
+    
+    <div class="card">
+      <div class="site-info">
+        <div class="site-icon" id="siteIcon">🌐</div>
+        <div class="site-details">
+          <h3 id="siteName">正在获取...</h3>
+          <p id="siteUrl">请等待...</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-title">
+        <span>📄</span>
+        选择导出格式
+      </div>
+      <div class="format-options">
+        <div class="format-option">
+          <input type="radio" name="format" id="xml" value="xml" checked>
+          <label for="xml">XML</label>
+        </div>
+        <div class="format-option">
+          <input type="radio" name="format" id="json" value="json">
+          <label for="json">JSON</label>
+        </div>
+        <div class="format-option">
+          <input type="radio" name="format" id="txt" value="txt">
+          <label for="txt">TXT</label>
+        </div>
+        <div class="format-option">
+          <input type="radio" name="format" id="csv" value="csv">
+          <label for="csv">CSV</label>
+        </div>
+      </div>
+    </div>
+    
+    <button class="btn btn-primary" id="generateBtn">
+      🚀 开始生成网站地图
+    </button>
+    
+    <div class="progress" id="progress">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-text" id="progressText">正在扫描页面...</div>
+    </div>
+    
+    <div class="result" id="result">
+      <div class="card">
+        <div class="stats">
+          <div class="stat-item">
+            <div class="stat-value" id="totalLinks">0</div>
+            <div class="stat-label">总链接</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="internalLinks">0</div>
+            <div class="stat-label">站内链接</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="scanTime">0s</div>
+            <div class="stat-label">扫描耗时</div>
+          </div>
+        </div>
+        
+        <!-- 站外链接预览 -->
+        <div class="external-preview" id="externalPreview">
+          <div class="external-header">
+            <span class="external-count">⚠️ 站外链接 (<span id="externalCount">0</span>)</span>
+            <span style="font-size: 11px; color: #999;">点击链接可跳转</span>
+          </div>
+          <div class="external-list" id="externalList"></div>
+        </div>
+        
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="previewBtn">👁️ 预览</button>
+          <button class="btn btn-primary" id="downloadBtn">⬇️ 下载</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

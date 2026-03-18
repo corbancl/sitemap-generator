@@ -1,0 +1,20 @@
+# 图标生成脚本（不需要上传）
+icons/create-*.js
+icons/make-icons.ps1
+icons/create-icons.ps1
+icons/generate.html
+icons/icon-data.js
+icons/README.md
+
+# Node.js
+node_modules/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db
